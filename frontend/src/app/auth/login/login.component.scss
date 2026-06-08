@@ -1,0 +1,158 @@
+@import '../../../styles/variables';
+
+.auth-wrapper {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-branding {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  color: #fff;
+
+  @media (max-width: 992px) { display: none; }
+}
+
+.brand-content {
+  max-width: 420px;
+  animation: slideInLeft 0.6s ease;
+}
+
+.logo-wrap {
+  width: 72px;
+  height: 72px;
+  background: rgba(201, 162, 39, 0.2);
+  border-radius: $radius-lg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+
+  mat-icon { font-size: 40px; width: 40px; height: 40px; color: $accent-gold; }
+}
+
+h1 {
+  font-size: 2.75rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.03em;
+}
+
+.tagline {
+  font-size: 1.15rem;
+  opacity: 0.75;
+  margin-bottom: 2.5rem;
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.95rem;
+  opacity: 0.85;
+
+  mat-icon { color: $accent-gold; font-size: 20px; width: 20px; height: 20px; }
+}
+
+.auth-form-panel {
+  flex: 0 0 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+
+  @media (max-width: 992px) { flex: 1; }
+}
+
+.form-card {
+  width: 100%;
+  max-width: 400px;
+  @include glass-card;
+  border-radius: $radius-xl;
+  padding: 2.5rem;
+  animation: slideInRight 0.6s ease;
+
+  h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0 0 0.35rem;
+  }
+}
+
+.form-subtitle {
+  color: $text-secondary;
+  margin-bottom: 2rem;
+  font-size: 0.95rem;
+}
+
+.w-100 { width: 100%; margin-bottom: 0.5rem; }
+
+.submit-btn {
+  width: 100%;
+  height: 48px;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  border-radius: $radius-sm !important;
+  background: linear-gradient(135deg, $primary 0%, $primary-light 100%) !important;
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 1.75rem;
+  color: $text-secondary;
+  font-size: 0.9rem;
+
+  a {
+    color: $primary;
+    font-weight: 600;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.auth-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+
+  mat-checkbox {
+    ::ng-deep .mdc-form-field {
+      color: $text-secondary;
+    }
+  }
+
+  .forgot-link {
+    color: $primary;
+    text-decoration: none;
+    font-weight: 500;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}

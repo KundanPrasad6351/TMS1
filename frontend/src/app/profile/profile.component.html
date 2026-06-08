@@ -1,0 +1,364 @@
+<app-page-header title="Profile & Settings" subtitle="Manage your account profile and security settings" icon="manage_accounts"></app-page-header>
+
+<div class="profile-layout" *ngIf="!loading; else spinner">
+  <div class="profile-grid">
+    <!-- Left Column: Details & Edit Profile -->
+    <div class="profile-card info-panel-card">
+      <div class="card-header">
+        <mat-icon class="header-icon">account_circle</mat-icon>
+        <div class="header-text">
+          <h3>Personal Profile & KYC</h3>
+          <p>Your personal records and identity statistics</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Total Accounts</span>
+          <span class="stat-val">{{ profile?.totalAccounts }}</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Combined Balance</span>
+          <span class="stat-val balance-gold">{{ profile?.totalBalance | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="profile-form">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100 read-only-field">
+              <mat-label>Username</mat-label>
+              <input matInput formControlName="username">
+              <mat-icon matPrefix>alternate_email</mat-icon>
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100 read-only-field">
+              <mat-label>Role</mat-label>
+              <input matInput [value]="profile?.role" readonly>
+              <mat-icon matPrefix>shield</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="fullName" placeholder="Your full name">
+          <mat-icon matPrefix>badge</mat-icon>
+          <mat-error *ngIf="profileForm.get('fullName')?.hasError('required')">Full Name is required</mat-error>
+        </mat-form-field>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Email Address</mat-label>
+              <input matInput formControlName="email" placeholder="name@example.com">
+              <mat-icon matPrefix>email</mat-icon>
+              <mat-error *ngIf="profileForm.get('email')?.hasError('required')">Email is required</mat-error>
+              <mat-error *ngIf="profileForm.get('email')?.hasError('email')">Enter a valid email</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Phone Number</mat-label>
+              <input matInput formControlName="phone" placeholder="Phone number">
+              <mat-icon matPrefix>phone</mat-icon>
+              <mat-error *ngIf="profileForm.get('phone')?.hasError('required')">Phone number is required</mat-error>
+              <mat-error *ngIf="profileForm.get('phone')?.hasError('pattern')">Enter a valid phone number</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Date of Birth</mat-label>
+              <input matInput type="date" formControlName="dateOfBirth">
+              <mat-icon matPrefix>today</mat-icon>
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Gender</mat-label>
+              <mat-select formControlName="gender">
+                <mat-option value="MALE">Male</mat-option>
+                <mat-option value="FEMALE">Female</mat-option>
+                <mat-option value="OTHER">Other</mat-option>
+              </mat-select>
+              <mat-icon matPrefix>wc</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- KYC Details -->
+        <h4 class="section-title">KYC & Identity Details</h4>
+        
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Residential Address</mat-label>
+          <textarea matInput formControlName="address" rows="2" placeholder="Full Address"></textarea>
+          <mat-icon matPrefix>home</mat-icon>
+        </mat-form-field>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Aadhaar Number</mat-label>
+              <input matInput formControlName="aadhaarNumber" placeholder="12-digit Aadhaar" maxlength="12">
+              <mat-icon matPrefix>fingerprint</mat-icon>
+              <mat-error *ngIf="profileForm.get('aadhaarNumber')?.hasError('pattern')">Must be 12 digits</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>PAN Number</mat-label>
+              <input matInput formControlName="panNumber" placeholder="10-character PAN" maxlength="10" style="text-transform: uppercase;">
+              <mat-icon matPrefix>payment</mat-icon>
+              <mat-error *ngIf="profileForm.get('panNumber')?.hasError('pattern')">Invalid PAN format</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <button mat-raised-button color="primary" class="w-100 submit-btn" [disabled]="savingProfile || profileForm.invalid">
+          <span class="button-spinner" *ngIf="savingProfile"><mat-spinner diameter="20"></mat-spinner></span>
+          <span *ngIf="!savingProfile">Save Profile Changes</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Right Column: Change Password & Transaction PIN -->
+    <div class="profile-right-column">
+      
+      <!-- Change Password Card -->
+      <div class="profile-card security-panel-card">
+        <div class="card-header">
+          <mat-icon class="header-icon cyan-icon">lock</mat-icon>
+          <div class="header-text">
+            <h3>Security & Password</h3>
+            <p>Update your authentication password credentials</p>
+          </div>
+        </div>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="password-form">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Current Password</mat-label>
+            <input matInput type="password" formControlName="currentPassword" placeholder="Enter current password">
+            <mat-icon matPrefix>vpn_key</mat-icon>
+            <mat-error *ngIf="passwordForm.get('currentPassword')?.hasError('required')">Current Password is required</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>New Password</mat-label>
+            <input matInput type="password" formControlName="newPassword" placeholder="Enter new strong password">
+            <mat-icon matPrefix>lock_open</mat-icon>
+            <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('required')">New Password is required</mat-error>
+            <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('minlength')">Password must be at least 8 characters long</mat-error>
+            <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('pattern')">Password must meet complexity rules</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Confirm New Password</mat-label>
+            <input matInput type="password" formControlName="confirmPassword" placeholder="Verify new password">
+            <mat-icon matPrefix>lock</mat-icon>
+            <mat-error *ngIf="passwordForm.get('confirmPassword')?.hasError('required')">Confirm password is required</mat-error>
+            <mat-error *ngIf="passwordForm.hasError('mismatch') && passwordForm.get('confirmPassword')?.touched">Passwords do not match</mat-error>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" class="w-100 submit-btn" [disabled]="savingPassword || passwordForm.invalid">
+            <span class="button-spinner" *ngIf="savingPassword"><mat-spinner diameter="20"></mat-spinner></span>
+            <span *ngIf="!savingPassword">Change Password</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Transaction PIN Management Card -->
+      <div class="profile-card pin-panel-card mt-4">
+        <div class="card-header">
+          <mat-icon class="header-icon gold-icon">dialpad</mat-icon>
+          <div class="header-text">
+            <h3>Transaction PIN Control</h3>
+            <p>Modify or reset the 4-digit PIN used for fund transfers</p>
+          </div>
+        </div>
+
+        <div class="pin-info-section">
+          <p class="description-text">
+            A Transaction PIN is required for validation before performing any transfers. Ensure this PIN remains confidential.
+          </p>
+          
+          <div class="pin-action-buttons">
+            <button mat-raised-button color="primary" (click)="openChangePinDialog()" [disabled]="accounts.length === 0" class="w-100">
+              <mat-icon>vpn_key</mat-icon> Change Transaction PIN
+            </button>
+            
+            <button mat-stroked-button color="accent" (click)="openForgotPinDialog()" [disabled]="accounts.length === 0" class="w-100 mt-2">
+              <mat-icon>help_outline</mat-icon> Forgot Transaction PIN?
+            </button>
+          </div>
+          
+          <p class="no-active-accounts-warning" *ngIf="accounts.length === 0">
+            * You must have an active bank account to configure a Transaction PIN.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #spinner>
+  <div class="loading-state">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Retrieving secure profile configuration...</p>
+  </div>
+</ng-template>
+
+<!-- Change PIN Dialog Template -->
+<ng-template #changePinDialog let-dialogRef>
+  <div class="pin-dialog-container">
+    <h2>Change Transaction PIN</h2>
+    <p>Modify the 4-digit security PIN for your active account.</p>
+    
+    <form [formGroup]="changePinForm" (ngSubmit)="submitChangePin(dialogRef)">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Select Account</mat-label>
+        <mat-select formControlName="accountNumber">
+          @for (acc of accounts; track acc.id) {
+            <mat-option [value]="acc.accountNumber">
+              {{ acc.accountNumber }} - {{ acc.accountType }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Current 4-Digit PIN</mat-label>
+        <input matInput type="password" formControlName="oldPin" maxlength="4" placeholder="XXXX" style="text-align: center; letter-spacing: 5px;">
+        @if (changePinForm.get('oldPin')?.hasError('required') && changePinForm.get('oldPin')?.touched) {
+          <mat-error>Current PIN is required</mat-error>
+        }
+        @if (changePinForm.get('oldPin')?.hasError('pattern')) {
+          <mat-error>PIN must be a 4-digit number</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>New 4-Digit PIN</mat-label>
+        <input matInput type="password" formControlName="newPin" maxlength="4" placeholder="XXXX" style="text-align: center; letter-spacing: 5px;">
+        @if (changePinForm.get('newPin')?.hasError('required') && changePinForm.get('newPin')?.touched) {
+          <mat-error>New PIN is required</mat-error>
+        }
+        @if (changePinForm.get('newPin')?.hasError('pattern')) {
+          <mat-error>PIN must be a 4-digit number</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Confirm New PIN</mat-label>
+        <input matInput type="password" formControlName="confirmPin" maxlength="4" placeholder="XXXX" style="text-align: center; letter-spacing: 5px;">
+        @if (changePinForm.hasError('mismatch') && changePinForm.get('confirmPin')?.touched) {
+          <mat-error>PINs do not match</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="dialog-actions">
+        <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="savingPin || changePinForm.invalid">
+          @if (savingPin) {
+            <span class="button-spinner"><mat-spinner diameter="20"></mat-spinner></span>
+          } @else {
+            Update PIN
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</ng-template>
+
+<!-- Forgot / Reset PIN Dialog Template -->
+<ng-template #forgotPinDialog let-dialogRef>
+  <div class="pin-dialog-container">
+    <h2>Reset Transaction PIN</h2>
+    <p>Recover your Transaction PIN via secure email validation.</p>
+    
+    @if (forgotPinStep === 1) {
+      <form [formGroup]="forgotPinForm" (ngSubmit)="requestForgotPinToken()">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Select Account</mat-label>
+          <mat-select formControlName="accountNumber">
+            @for (acc of accounts; track acc.id) {
+              <mat-option [value]="acc.accountNumber">
+                {{ acc.accountNumber }} - {{ acc.accountType }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Verify Email Address</mat-label>
+          <input matInput formControlName="email" type="email">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Verify Phone Number</mat-label>
+          <input matInput formControlName="phone">
+        </mat-form-field>
+
+        <div class="dialog-actions">
+          <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="requestingForgotPin || forgotPinForm.invalid">
+            @if (requestingForgotPin) {
+              <span class="button-spinner"><mat-spinner diameter="20"></mat-spinner></span>
+            } @else {
+              Request PIN Reset Token
+            }
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (forgotPinStep === 2) {
+      <form [formGroup]="resetPinForm" (ngSubmit)="submitResetPin(dialogRef)">
+        <p class="verification-note text-success">
+          Verification successful! A 6-digit PIN recovery token has been simulated in the server log.
+        </p>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Enter Reset Token</mat-label>
+          <input matInput formControlName="token" placeholder="Enter the 6-digit token">
+          @if (resetPinForm.get('token')?.hasError('required') && resetPinForm.get('token')?.touched) {
+            <mat-error>Token is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>New 4-Digit PIN</mat-label>
+          <input matInput type="password" formControlName="newPin" maxlength="4" placeholder="XXXX" style="text-align: center; letter-spacing: 5px;">
+          @if (resetPinForm.get('newPin')?.hasError('required') && resetPinForm.get('newPin')?.touched) {
+            <mat-error>New PIN is required</mat-error>
+          }
+          @if (resetPinForm.get('newPin')?.hasError('pattern')) {
+            <mat-error>PIN must be a 4-digit number</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Confirm New PIN</mat-label>
+          <input matInput type="password" formControlName="confirmPin" maxlength="4" placeholder="XXXX" style="text-align: center; letter-spacing: 5px;">
+          @if (resetPinForm.hasError('mismatch') && resetPinForm.get('confirmPin')?.touched) {
+            <mat-error>PINs do not match</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="dialog-actions">
+          <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="resettingPin || resetPinForm.invalid">
+            @if (resettingPin) {
+              <span class="button-spinner"><mat-spinner diameter="20"></mat-spinner></span>
+            } @else {
+              Reset PIN
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</ng-template>

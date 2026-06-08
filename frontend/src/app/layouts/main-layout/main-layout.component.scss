@@ -1,0 +1,246 @@
+@import '../../../styles/variables';
+
+.sidenav-container {
+  height: 100vh;
+  background: transparent;
+}
+
+.aegis-sidenav {
+  width: $sidebar-width;
+  background: var(--aegis-sidebar);
+  border-right: 1px solid var(--aegis-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidenav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1.5rem 1.25rem;
+  border-bottom: 1px solid var(--aegis-border);
+
+  mat-icon {
+    color: $accent-gold;
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-name {
+    display: block;
+    color: var(--aegis-text);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-tag {
+    display: block;
+    color: var(--aegis-text-muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+}
+
+.nav-list {
+  flex: 1;
+  padding: 1rem 0.75rem;
+
+  a {
+    border-radius: $radius-sm;
+    margin-bottom: 8px;
+    color: var(--aegis-text-secondary) !important;
+    transition: all $transition;
+    position: relative;
+    padding-left: 1.25rem;
+    height: 48px;
+    display: flex;
+    align-items: center;
+
+    ::ng-deep .mdc-list-item__primary-text,
+    ::ng-deep .mat-mdc-list-item-title {
+      color: var(--aegis-text-secondary) !important;
+      font-weight: 500 !important;
+      font-size: 0.95rem !important;
+    }
+
+    mat-icon { 
+      color: var(--aegis-text-muted) !important; 
+      transition: color $transition, background-color $transition;
+      margin-right: 12px;
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+
+    &:hover {
+      background: var(--aegis-hover) !important;
+      padding-left: 1.5rem;
+      
+      ::ng-deep .mdc-list-item__primary-text,
+      ::ng-deep .mat-mdc-list-item-title {
+        color: var(--aegis-text) !important;
+      }
+      mat-icon { 
+        color: var(--aegis-primary) !important; 
+      }
+    }
+
+    &.active {
+      background: color-mix(in srgb, var(--aegis-primary) 14%, transparent) !important;
+      color: var(--aegis-text) !important;
+      border-left: 4px solid $accent-cyan !important;
+      padding-left: 1rem;
+
+      ::ng-deep .mdc-list-item__primary-text,
+      ::ng-deep .mat-mdc-list-item-title {
+        color: var(--aegis-text) !important;
+        font-weight: 600 !important;
+      }
+      mat-icon { color: $accent-cyan !important; }
+    }
+  }
+}
+
+.sidenav-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--aegis-border);
+
+  .theme-toggle {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--aegis-text-secondary);
+    margin-bottom: 0.85rem;
+    padding: 0.6rem 0.25rem;
+    font-size: 0.85rem;
+
+    mat-icon {
+      color: var(--aegis-warning);
+      font-size: 19px;
+      width: 19px;
+      height: 19px;
+    }
+  }
+
+  .logout-btn {
+    width: 100%;
+    color: var(--aegis-text-secondary);
+    border-color: var(--aegis-border);
+
+    mat-icon { margin-right: 8px; font-size: 18px; }
+    &:hover { background: color-mix(in srgb, var(--aegis-error) 12%, transparent); border-color: var(--aegis-error); color: var(--aegis-error); }
+  }
+}
+
+.aegis-toolbar {
+  background: var(--aegis-toolbar) !important;
+  backdrop-filter: blur(20px);
+  color: $text-primary;
+  box-shadow: none;
+  height: $navbar-height;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--aegis-border);
+}
+
+.toolbar-spacer { flex: 1; }
+
+.toolbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-info {
+  text-align: right;
+
+  .user-name {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--aegis-text) !important;
+  }
+
+  .user-email {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--aegis-text-muted) !important;
+  }
+}
+
+.main-content {
+  padding: 2rem;
+  min-height: calc(100vh - #{$navbar-height});
+  animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .main-content { padding: 1rem; }
+}
+
+.accessed-mode-banner {
+  background: var(--aegis-error);
+  color: #ffffff;
+  padding: 0.75rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  border-bottom: 1px solid color-mix(in srgb, #ffffff 18%, transparent);
+  font-size: 0.95rem;
+  z-index: 1001;
+  position: sticky;
+  top: 0;
+  box-shadow: var(--aegis-shadow);
+
+  .banner-text-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    mat-icon {
+      color: #fee2e2;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  button {
+    font-weight: 600;
+    border-radius: 8px !important;
+    height: 32px;
+    font-size: 0.85rem !important;
+    line-height: 32px;
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      margin-right: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.25) !important;
+    }
+  }
+}

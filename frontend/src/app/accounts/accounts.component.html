@@ -1,0 +1,213 @@
+<app-page-header
+  title="My Accounts"
+  subtitle="Manage your banking accounts and open new ones"
+  icon="account_balance_wallet">
+</app-page-header>
+
+<div class="accounts-layout">
+  <!-- Open Account Panel -->
+  <div class="open-account-panel">
+    <div class="panel-card">
+      <h3>Open New Account</h3>
+      <p>Select an account type to get started</p>
+
+      <div class="type-card-grid" role="radiogroup" aria-label="Account type">
+        @for (type of accountTypes; track type) {
+          <button
+            type="button"
+            class="type-card"
+            [class.selected]="createForm.value.accountType === type"
+            [style.--accent]="getAccountMeta(type).accent"
+            (click)="createForm.patchValue({ accountType: type })">
+            <mat-icon>{{ getAccountMeta(type).icon }}</mat-icon>
+            <span>{{ getAccountMeta(type).label }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="type-preview" [style.--accent]="selectedTypeMeta.accent">
+        <div class="preview-icon"><mat-icon>{{ selectedTypeMeta.icon }}</mat-icon></div>
+        <div>
+          <strong>{{ selectedTypeMeta.label }} Account</strong>
+          <span>{{ selectedTypeMeta.description }}</span>
+          <ul>
+            @for (rule of selectedTypeMeta.rules; track rule) {
+              <li>{{ rule }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <button mat-raised-button color="primary" class="w-100 submit-btn" (click)="openApplicationModal(appDialog)">
+        Apply for Account
+      </button>
+    </div>
+  </div>
+
+  <!-- Accounts Grid -->
+  <div class="accounts-list">
+    @if (loading) {
+      <div class="loading-state"><mat-spinner diameter="40"></mat-spinner></div>
+    } @else if (accounts.length === 0) {
+      <div class="empty-state">
+        <mat-icon>account_balance</mat-icon>
+        <h3>No accounts yet</h3>
+        <p>Open your first account to start banking with Aegis Capital</p>
+      </div>
+    } @else {
+      <div class="accounts-grid">
+        @for (account of accounts; track account.id) {
+          <app-account-card [account]="account" (delete)="deleteAccount($event)"></app-account-card>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<ng-template #appDialog let-dialogRef>
+  <div class="application-dialog">
+    <div class="dialog-header">
+      <h2>Account Opening Application</h2>
+      <button mat-icon-button (click)="dialogRef.close()" class="close-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    
+    <mat-dialog-content>
+      <form [formGroup]="applicationForm" class="dialog-form">
+        <!-- Personal Details Section -->
+        <h4 class="section-title">Personal Details</h4>
+        
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="fullName" placeholder="Your full name">
+          <mat-icon matPrefix>badge</mat-icon>
+          @if (applicationForm.get('fullName')?.hasError('required') && applicationForm.get('fullName')?.touched) {
+            <mat-error>Full name is required</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Email Address</mat-label>
+              <input matInput formControlName="email" type="email">
+              <mat-icon matPrefix>mail_outline</mat-icon>
+              @if (applicationForm.get('email')?.hasError('required') && applicationForm.get('email')?.touched) {
+                <mat-error>Email is required</mat-error>
+              }
+              @if (applicationForm.get('email')?.hasError('email')) {
+                <mat-error>Enter a valid email</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Phone Number</mat-label>
+              <input matInput formControlName="phone">
+              <mat-icon matPrefix>phone</mat-icon>
+              @if (applicationForm.get('phone')?.hasError('required') && applicationForm.get('phone')?.touched) {
+                <mat-error>Phone is required</mat-error>
+              }
+              @if (applicationForm.get('phone')?.hasError('pattern')) {
+                <mat-error>Valid phone required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Date of Birth</mat-label>
+              <input matInput type="date" formControlName="dateOfBirth">
+              <mat-icon matPrefix>today</mat-icon>
+              @if (applicationForm.get('dateOfBirth')?.hasError('required') && applicationForm.get('dateOfBirth')?.touched) {
+                <mat-error>Date of birth is required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Gender</mat-label>
+              <mat-select formControlName="gender">
+                <mat-option value="MALE">Male</mat-option>
+                <mat-option value="FEMALE">Female</mat-option>
+                <mat-option value="OTHER">Other</mat-option>
+              </mat-select>
+              <mat-icon matPrefix>wc</mat-icon>
+              @if (applicationForm.get('gender')?.hasError('required') && applicationForm.get('gender')?.touched) {
+                <mat-error>Gender is required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- KYC Details Section -->
+        <h4 class="section-title">KYC Details</h4>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Residential Address</mat-label>
+          <textarea matInput formControlName="address" rows="2" placeholder="Full residential address"></textarea>
+          <mat-icon matPrefix>home</mat-icon>
+          @if (applicationForm.get('address')?.hasError('required') && applicationForm.get('address')?.touched) {
+            <mat-error>Address is required</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Aadhaar Number</mat-label>
+              <input matInput formControlName="aadhaarNumber" placeholder="12-digit Aadhaar" maxlength="12">
+              <mat-icon matPrefix>fingerprint</mat-icon>
+              @if (applicationForm.get('aadhaarNumber')?.hasError('required') && applicationForm.get('aadhaarNumber')?.touched) {
+                <mat-error>Aadhaar is required</mat-error>
+              }
+              @if (applicationForm.get('aadhaarNumber')?.hasError('pattern')) {
+                <mat-error>Must be 12 digits</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>PAN Number</mat-label>
+              <input matInput formControlName="panNumber" placeholder="10-character PAN" maxlength="10" style="text-transform: uppercase;">
+              <mat-icon matPrefix>payment</mat-icon>
+              @if (applicationForm.get('panNumber')?.hasError('required') && applicationForm.get('panNumber')?.touched) {
+                <mat-error>PAN is required</mat-error>
+              }
+              @if (applicationForm.get('panNumber')?.hasError('pattern')) {
+                <mat-error>Enter valid PAN format</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Account Selection Section -->
+        <h4 class="section-title">Banking Details</h4>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Select Account Type</mat-label>
+          <mat-select formControlName="accountType">
+            @for (type of accountTypes; track type) {
+              <mat-option [value]="type">
+                <mat-icon class="option-icon">{{ getAccountMeta(type).icon }}</mat-icon>
+                {{ getAccountMeta(type).label }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </form>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+      <button mat-button (click)="dialogRef.close()">Cancel</button>
+      <button mat-raised-button color="primary" [disabled]="submittingApp || applicationForm.invalid" (click)="submitApplication(dialogRef)">
+        @if (submittingApp) {
+          <span class="button-spinner"><mat-spinner diameter="20"></mat-spinner></span>
+        } @else {
+          Submit Application
+        }
+      </button>
+    </mat-dialog-actions>
+  </div>
+</ng-template>

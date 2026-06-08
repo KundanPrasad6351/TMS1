@@ -1,0 +1,35 @@
+<div class="account-card" [class.compact]="compact" [style.--accent]="meta.accent">
+  <div class="card-accent" [style.background]="meta.gradient"></div>
+  <div class="card-body">
+    <div class="card-top">
+      <div class="type-icon">
+        <mat-icon>{{ meta.icon }}</mat-icon>
+      </div>
+      <div class="card-actions-wrapper">
+        <span class="status-badge" [class]="'status-' + account.status.toLowerCase()">
+          {{ account.status }}
+        </span>
+        @if (!compact && account.status !== 'CLOSED') {
+          <button type="button" class="delete-btn" (click)="onDelete($event)" title="Close Account">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        }
+      </div>
+    </div>
+    <div class="type-label">{{ meta.label }} Account</div>
+    <div class="account-number">{{ account.accountNumber }}</div>
+    <div class="balance">{{ account.balance | currency: 'INR':'symbol':'1.2-2' }}</div>
+    @if (!compact) {
+      <div class="account-rules">
+        @for (rule of meta.rules; track rule) {
+          <span><mat-icon>check_circle</mat-icon>{{ rule }}</span>
+        }
+      </div>
+      <div class="card-footer">
+        <span>
+          {{ meta.description }}
+        </span>
+      </div>
+    }
+  </div>
+</div>

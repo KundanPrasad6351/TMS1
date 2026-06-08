@@ -1,0 +1,126 @@
+<app-page-header title="Self Transfer" subtitle="Transfer money between your own accounts instantly" icon="sync_alt"></app-page-header>
+
+<div class="txn-form-layout">
+  <div class="form-panel">
+    <div class="form-icon transfer"><mat-icon>sync_alt</mat-icon></div>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Source Account (From)</mat-label>
+        <mat-select formControlName="senderAccountNumber">
+          @for (a of accounts; track a.id) {
+            <mat-option [value]="a.accountNumber" [disabled]="!getAccountMeta(a.accountType).canTransfer || a.status !== 'ACTIVE'">
+              {{ a.accountNumber }} - {{ getAccountMeta(a.accountType).label }} ({{ a.balance | currency:'INR' }})
+            </mat-option>
+          }
+        </mat-select>
+        @if (form.get('senderAccountNumber')?.hasError('required') && form.get('senderAccountNumber')?.touched) {
+          <mat-error>Select the source account</mat-error>
+        }
+      </mat-form-field>
+
+      @if (selectedSender) {
+        <div class="balance-info">
+          {{ getAccountMeta(selectedSender.accountType).balanceLabel }}:
+          <strong>{{ senderAvailable | currency:'INR' }}</strong>
+        </div>
+      }
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Destination Account (To)</mat-label>
+        <mat-select formControlName="receiverAccountNumber">
+          @for (a of filteredReceiverAccounts; track a.id) {
+            <mat-option [value]="a.accountNumber" [disabled]="a.status !== 'ACTIVE'">
+              {{ a.accountNumber }} - {{ getAccountMeta(a.accountType).label }} ({{ a.balance | currency:'INR' }})
+            </mat-option>
+          }
+        </mat-select>
+        @if (form.get('receiverAccountNumber')?.hasError('required') && form.get('receiverAccountNumber')?.touched) {
+          <mat-error>Select the destination account</mat-error>
+        }
+      </mat-form-field>
+
+      @if (selectedReceiver) {
+        <div class="balance-info">
+          Current Balance:
+          <strong>{{ selectedReceiver.balance | currency:'INR' }}</strong>
+        </div>
+      }
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Amount to Transfer</mat-label>
+        <input matInput type="number" formControlName="amount" min="0.01" step="0.01">
+        <span matTextPrefix>₹&nbsp;</span>
+        @if (form.get('amount')?.hasError('required') && form.get('amount')?.touched) {
+          <mat-error>Amount is required</mat-error>
+        }
+        @if (form.get('amount')?.hasError('min')) {
+          <mat-error>Amount must be greater than zero</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Description (optional)</mat-label>
+        <input matInput formControlName="description" placeholder="Internal transfer reference">
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" class="submit-btn" [disabled]="loading || form.invalid">
+        @if (loading) { <span class="button-spinner"><mat-spinner diameter="20"></mat-spinner></span> }
+        @else { Confirm Transfer }
+      </button>
+    </form>
+  </div>
+
+  <div class="info-panel">
+    <h4>Self-Transfer Rules</h4>
+    <ul>
+      @if (selectedSender) {
+        @for (rule of getAccountMeta(selectedSender.accountType).rules; track rule) {
+          <li><mat-icon>verified</mat-icon>{{ rule }}</li>
+        }
+      }
+      <li><mat-icon>security</mat-icon>Transfers between your own accounts are processed immediately</li>
+      <li><mat-icon>cancel</mat-icon>Cannot transfer funds to the same source account</li>
+    </ul>
+  </div>
+</div>
+
+<ng-template #pinDialog>
+  <div class="pin-dialog-container">
+    <h2>Enter Transaction PIN</h2>
+    <p>Please enter your 4-digit Transaction PIN to complete the transfer.</p>
+    
+    <form [formGroup]="pinForm" (ngSubmit)="closePinDialog(pinForm.value.pin)">
+      <div class="pin-input-wrap">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Transaction PIN</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="pin"
+            maxlength="4"
+            inputmode="numeric"
+            placeholder="XXXX"
+            autocomplete="off">
+          @if (pinForm.get('pin')?.hasError('required') && pinForm.get('pin')?.touched) {
+            <mat-error>PIN is required</mat-error>
+          }
+          @if (pinForm.get('pin')?.hasError('pattern')) {
+            <mat-error>PIN must be a 4-digit number</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      
+      <div class="dialog-actions">
+        <button mat-button type="button" (click)="closePinDialog(false)">Cancel</button>
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          [disabled]="pinForm.invalid">
+          Verify & Submit
+        </button>
+      </div>
+    </form>
+  </div>
+</ng-template>

@@ -1,0 +1,95 @@
+@import '../../../styles/variables';
+
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  @include glass-card;
+  padding: 1.25rem;
+  border-radius: $radius-md;
+  margin-bottom: 1.5rem;
+}
+
+.filter-field { flex: 1; min-width: 160px; }
+.search-field { flex: 2; min-width: 200px; }
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 4rem;
+}
+
+.table-wrapper {
+  @include glass-card;
+  border-radius: $radius-md;
+  overflow: hidden;
+
+  table { width: 100%; }
+  .responsive-table table { min-width: 980px; }
+
+  th {
+    font-weight: 600;
+    color: $text-secondary;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.03) !important;
+  }
+}
+
+.table-row {
+  transition: background $transition;
+  &:hover { background: rgba(255, 255, 255, 0.04) !important; }
+}
+
+.txn-icon {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  &.txn-deposit { background: rgba(16, 185, 129, 0.15); mat-icon { color: $success; } }
+  &.txn-withdraw { background: rgba(239, 68, 68, 0.15); mat-icon { color: $error; } }
+  &.txn-transfer { background: rgba(6, 182, 212, 0.15); mat-icon { color: $accent-cyan; } }
+}
+
+.mono { font-family: 'Consolas', monospace; font-size: 0.82rem; color: $text-secondary; }
+.amount { font-weight: 600; }
+
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  &.type-deposit { background: rgba(16, 185, 129, 0.15); color: $success; }
+  &.type-withdraw { background: rgba(239, 68, 68, 0.15); color: $error; }
+  &.type-transfer { background: rgba(6, 182, 212, 0.15); color: $accent-cyan; }
+}
+
+.status-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  &.badge-success { background: rgba(16, 185, 129, 0.15); color: $success; }
+  &.badge-error { background: rgba(239, 68, 68, 0.15); color: $error; }
+  &.badge-warning { background: rgba(245, 158, 11, 0.15); color: $warning; }
+  &.badge-info { background: rgba(6, 182, 212, 0.15); color: $accent-cyan; }
+}
+
+.no-data {
+  text-align: center;
+  padding: 3rem !important;
+  color: $text-muted;
+}
+
+@media (max-width: 768px) {
+  .filters-bar { flex-direction: column; }
+  .filter-field { width: 100%; }
+}

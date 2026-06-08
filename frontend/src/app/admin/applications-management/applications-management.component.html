@@ -1,0 +1,154 @@
+<app-page-header
+  title="Account Applications"
+  subtitle="Manage and review user requests for opening new accounts"
+  icon="assignment">
+</app-page-header>
+
+<div class="applications-container">
+  @if (loading) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (applications.length === 0) {
+    <div class="empty-state">
+      <mat-icon>assignment_late</mat-icon>
+      <h3>No Applications</h3>
+      <p>There are currently no account applications in the system.</p>
+    </div>
+  } @else {
+    <div class="applications-card">
+      <div class="table-toolbar">
+        <div>
+          <strong>{{ visibleApplications.length }}</strong>
+          <span>{{ pendingOnly ? 'pending applications' : 'applications' }}</span>
+        </div>
+        <button mat-stroked-button type="button" (click)="pendingOnly = !pendingOnly">
+          <mat-icon>{{ pendingOnly ? 'list' : 'pending_actions' }}</mat-icon>
+          {{ pendingOnly ? 'Show All' : 'Pending Only' }}
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="applications-table">
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Account Type</th>
+              <th>KYC Details</th>
+              <th>Contact</th>
+              <th>Applied Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (app of visibleApplications; track trackByApplicationId($index, app)) {
+              <tr [class.status-pending]="app.status === 'PENDING'">
+                <td>
+                  <div class="applicant-info">
+                    <span class="name">{{ app.fullName }}</span>
+                    <span class="sub">Username: {{ app.username }}</span>
+                    <span class="sub">DOB: {{ app.dateOfBirth | date:'mediumDate' }} | {{ app.gender }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge-type" [class]="app.accountType.toLowerCase()">
+                    {{ app.accountType }}
+                  </span>
+                </td>
+                <td>
+                  <div class="kyc-info">
+                    <span><strong>Aadhaar:</strong> {{ app.aadhaarNumber }}</span>
+                    <span><strong>PAN:</strong> {{ app.panNumber }}</span>
+                    <span class="address" [title]="app.address"><strong>Addr:</strong> {{ app.address }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="contact-info">
+                    <span>{{ app.email }}</span>
+                    <span>{{ app.phone }}</span>
+                  </div>
+                </td>
+                <td>{{ app.createdAt | date:'short' }}</td>
+                <td>
+                  <span class="status-badge" [class]="app.status.toLowerCase()">
+                    {{ app.status }}
+                  </span>
+                  @if (app.remarks) {
+                    <div class="remarks-tooltip" [title]="app.remarks">
+                      {{ app.remarks }}
+                    </div>
+                  }
+                </td>
+                <td>
+                  @if (app.status === 'PENDING') {
+                    <div class="action-buttons">
+                      <button
+                        mat-mini-fab
+                        color="primary"
+                        (click)="approve(app)"
+                        [disabled]="actioningId === app.id"
+                        title="Approve Application">
+                        @if (actioningId === app.id) {
+                          <mat-spinner diameter="18"></mat-spinner>
+                        } @else {
+                          <mat-icon>check</mat-icon>
+                        }
+                      </button>
+                      <button
+                        mat-mini-fab
+                        color="warn"
+                        (click)="openRejectDialog(app)"
+                        [disabled]="actioningId === app.id"
+                        title="Reject Application">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="text-muted">Reviewed</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="no-results">No pending applications found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+<ng-template #rejectDialog>
+  <div class="reject-dialog-container">
+    <h2>Reject Application</h2>
+    <p>Please enter the reason for rejecting <strong>{{ selectedApp?.fullName }}</strong>'s application.</p>
+    
+    <form [formGroup]="rejectForm" (ngSubmit)="submitRejection()">
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Rejection Remarks</mat-label>
+        <textarea
+          matInput
+          formControlName="remarks"
+          rows="3"
+          placeholder="e.g. Invalid PAN Card details or Address proof discrepancy">
+        </textarea>
+        @if (rejectForm.get('remarks')?.hasError('required') && rejectForm.get('remarks')?.touched) {
+          <mat-error>Rejection remarks are required</mat-error>
+        }
+      </mat-form-field>
+      
+      <div class="dialog-actions">
+        <button mat-button type="button" (click)="closeRejectDialog()">Cancel</button>
+        <button mat-raised-button color="warn" type="submit" [disabled]="rejectForm.invalid || actioningId === selectedApp?.id">
+          @if (actioningId === selectedApp?.id) {
+            <span class="button-spinner"><mat-spinner diameter="18"></mat-spinner></span>
+          } @else {
+            Reject Application
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</ng-template>

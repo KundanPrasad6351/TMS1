@@ -1,0 +1,232 @@
+<app-page-header
+  title="Users & Accounts Management"
+  subtitle="Manage registered users, modify profiles, and control bank account statuses"
+  icon="people">
+</app-page-header>
+
+<div class="users-container">
+  <!-- Search Card -->
+  <div class="search-card">
+    <div class="search-row">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search by 14-Digit Account Number</mat-label>
+        <input matInput [(ngModel)]="searchAccountNumber" placeholder="e.g. 91234567891234" maxlength="14" (keyup.enter)="searchUser()">
+        <button mat-icon-button matSuffix (click)="searchUser()" [disabled]="searchAccountNumber.length !== 14" title="Search">
+          <mat-icon>search</mat-icon>
+        </button>
+      </mat-form-field>
+      @if (isSearched) {
+        <button mat-stroked-button color="accent" (click)="clearSearch()" class="clear-btn">
+          <mat-icon>clear</mat-icon> Clear Search
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (users.length === 0) {
+    <div class="empty-state">
+      <mat-icon>people_outline</mat-icon>
+      <h3>No Users Registered</h3>
+      <p>There are no registered users in the system yet.</p>
+    </div>
+  } @else {
+    <div class="users-list">
+      @for (user of users; track user.id) {
+        <div class="user-card" [class.expanded]="expandedUserId === user.id">
+          <div class="user-summary" (click)="toggleUser(user.id)">
+            <div class="user-main-info">
+              <div class="user-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="user-details">
+                <span class="name">{{ user.fullName }}</span>
+                <span class="username">&#64;{{ user.username }} &bull; <span class="role-badge" [class]="user.role.toLowerCase()">{{ user.role }}</span></span>
+              </div>
+            </div>
+
+            <div class="user-contacts">
+              <span><mat-icon>email</mat-icon> {{ user.email }}</span>
+              <span><mat-icon>phone</mat-icon> {{ user.phone }}</span>
+            </div>
+
+            <div class="user-actions" (click)="$event.stopPropagation()">
+              <button mat-flat-button color="accent" class="access-account-btn" (click)="accessUserAccount(user)">
+                <mat-icon>manage_accounts</mat-icon> Access Account
+              </button>
+              <button mat-icon-button color="primary" (click)="openEditDialog(user)" title="Edit User Profile">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button (click)="toggleUser(user.id)" title="View Accounts">
+                <mat-icon>{{ expandedUserId === user.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          @if (expandedUserId === user.id) {
+            <div class="user-accounts-section">
+              <h4>Bank Accounts</h4>
+              
+              @if (loadingAccounts[user.id]) {
+                <div class="spinner-wrap">
+                  <mat-spinner diameter="30"></mat-spinner>
+                </div>
+              } @else if (!userAccounts[user.id] || userAccounts[user.id].length === 0) {
+                <p class="no-accounts-text">No active or frozen bank accounts for this user.</p>
+              } @else {
+                <div class="accounts-grid">
+                  @for (acc of userAccounts[user.id]; track acc.id) {
+                    <div class="account-card-mini" [class.frozen]="acc.status === 'FROZEN'">
+                      <div class="card-header">
+                        <span class="type-label" [class]="acc.accountType.toLowerCase()">{{ acc.accountType }}</span>
+                        <span class="status-badge-mini" [class]="acc.status.toLowerCase()">{{ acc.status }}</span>
+                      </div>
+                      
+                      <div class="card-body">
+                        <span class="acc-num">{{ acc.accountNumber }}</span>
+                        <span class="balance">{{ acc.balance | currency:'INR' }}</span>
+                      </div>
+                      
+                      <div class="card-actions">
+                        @if (acc.status === 'ACTIVE') {
+                          <button mat-button color="accent" (click)="freezeAccount(acc, user.id)">
+                            <mat-icon>ac_unit</mat-icon> Freeze
+                          </button>
+                        } @else if (acc.status === 'FROZEN') {
+                          <button mat-button color="primary" (click)="unfreezeAccount(acc, user.id)">
+                            <mat-icon>wb_sunny</mat-icon> Unfreeze
+                          </button>
+                        }
+                        
+                        <button mat-button color="warn" (click)="deleteAccount(acc, user.id)">
+                          <mat-icon>delete_forever</mat-icon> Delete
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<ng-template #editDialog let-dialogRef>
+  <div class="edit-dialog-container">
+    <div class="dialog-header">
+      <h2>Edit Profile: {{ selectedUser?.fullName }}</h2>
+      <button mat-icon-button (click)="dialogRef.close()" class="close-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    
+    <mat-dialog-content>
+      <form [formGroup]="editForm" class="edit-form">
+        <!-- Personal Section -->
+        <h4 class="section-title">Personal Information</h4>
+        <div class="row g-2">
+          <div class="col-md-12">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Full Name</mat-label>
+              <input matInput formControlName="fullName">
+              @if (editForm.get('fullName')?.hasError('required') && editForm.get('fullName')?.touched) {
+                <mat-error>Full name is required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Email Address</mat-label>
+              <input matInput formControlName="email" type="email">
+              @if (editForm.get('email')?.hasError('required') && editForm.get('email')?.touched) {
+                <mat-error>Email is required</mat-error>
+              }
+              @if (editForm.get('email')?.hasError('email')) {
+                <mat-error>Enter valid email</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Phone Number</mat-label>
+              <input matInput formControlName="phone">
+              @if (editForm.get('phone')?.hasError('required') && editForm.get('phone')?.touched) {
+                <mat-error>Phone is required</mat-error>
+              }
+              @if (editForm.get('phone')?.hasError('pattern')) {
+                <mat-error>Enter valid phone</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Date of Birth</mat-label>
+              <input matInput type="date" formControlName="dateOfBirth">
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Gender</mat-label>
+              <mat-select formControlName="gender">
+                <mat-option value="MALE">Male</mat-option>
+                <mat-option value="FEMALE">Female</mat-option>
+                <mat-option value="OTHER">Other</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- KYC Section -->
+        <h4 class="section-title">KYC Details</h4>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Address</mat-label>
+          <textarea matInput formControlName="address" rows="2"></textarea>
+        </mat-form-field>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Aadhaar Number</mat-label>
+              <input matInput formControlName="aadhaarNumber" maxlength="12">
+              @if (editForm.get('aadhaarNumber')?.hasError('pattern')) {
+                <mat-error>Must be 12 digits</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>PAN Number</mat-label>
+              <input matInput formControlName="panNumber" maxlength="10" style="text-transform: uppercase;">
+              @if (editForm.get('panNumber')?.hasError('pattern')) {
+                <mat-error>Invalid PAN format</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+      </form>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+      <button mat-button (click)="dialogRef.close()">Cancel</button>
+      <button mat-raised-button color="primary" [disabled]="updatingUser || editForm.invalid" (click)="submitEdit(dialogRef)">
+        @if (updatingUser) {
+          <span class="button-spinner"><mat-spinner diameter="20"></mat-spinner></span>
+        } @else {
+          Save Changes
+        }
+      </button>
+    </mat-dialog-actions>
+  </div>
+</ng-template>

@@ -1,0 +1,253 @@
+@import '../../../styles/variables';
+
+.applications-container {
+  padding: 1.5rem;
+}
+
+.applications-card {
+  @include glass-card;
+  border-radius: $radius-lg;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 1rem;
+  color: $text-secondary;
+
+  strong {
+    color: $text-primary;
+    margin-right: 0.35rem;
+  }
+
+  button mat-icon {
+    margin-right: 0.35rem;
+  }
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.applications-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th, td {
+    padding: 0.9rem 0.75rem;
+    border-bottom: 1px solid $border;
+    vertical-align: middle;
+  }
+
+  th {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: $text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: $surface-muted;
+    border-bottom: 1px solid $border;
+  }
+
+  tbody tr {
+    transition: background-color $transition;
+    &:hover {
+      background-color: var(--aegis-hover);
+    }
+  }
+
+  .status-pending {
+    background-color: color-mix(in srgb, var(--aegis-warning) 5%, transparent);
+  }
+}
+
+.applicant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .name {
+    font-weight: 600;
+    color: $text-primary;
+  }
+  .sub {
+    font-size: 0.75rem;
+    color: $text-secondary;
+  }
+}
+
+.badge-type {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  &.savings {
+    background: color-mix(in srgb, var(--aegis-success) 12%, transparent);
+    color: $success;
+    border: 1px solid color-mix(in srgb, var(--aegis-success) 35%, transparent);
+  }
+  &.current {
+    background: color-mix(in srgb, var(--aegis-primary) 12%, transparent);
+    color: $primary;
+    border: 1px solid color-mix(in srgb, var(--aegis-primary) 35%, transparent);
+  }
+  &.business,
+  &.salary {
+    background: color-mix(in srgb, var(--aegis-accent) 12%, transparent);
+    color: $accent-cyan;
+    border: 1px solid color-mix(in srgb, var(--aegis-accent) 35%, transparent);
+  }
+}
+
+.kyc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  color: $text-secondary;
+
+  strong {
+    color: $text-primary;
+  }
+
+  .address {
+    max-width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  color: $text-secondary;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+
+  &.pending {
+    background: color-mix(in srgb, var(--aegis-warning) 14%, transparent);
+    color: $warning;
+    border: 1px solid color-mix(in srgb, var(--aegis-warning) 36%, transparent);
+  }
+  &.approved {
+    background: color-mix(in srgb, var(--aegis-success) 14%, transparent);
+    color: $success;
+    border: 1px solid color-mix(in srgb, var(--aegis-success) 36%, transparent);
+  }
+  &.rejected {
+    background: color-mix(in srgb, var(--aegis-error) 12%, transparent);
+    color: $error;
+    border: 1px solid color-mix(in srgb, var(--aegis-error) 34%, transparent);
+  }
+}
+
+.remarks-tooltip {
+  font-size: 0.72rem;
+  color: $text-muted;
+  margin-top: 4px;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+
+  button {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+
+    ::ng-deep .mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+.loading-state, .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4rem 2rem;
+  background: $surface;
+  border-radius: $radius-lg;
+  text-align: center;
+  border: 1px solid $border;
+
+  mat-icon { font-size: 56px; width: 56px; height: 56px; color: $text-secondary; margin-bottom: 1rem; }
+  h3 { color: $text-primary; margin-bottom: 0.5rem; }
+  p { color: $text-secondary; }
+}
+
+.reject-dialog-container {
+  padding: 1.5rem;
+
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    font-size: 0.9rem;
+    color: $text-secondary;
+    margin-bottom: 1.5rem;
+  }
+
+  .w-100 {
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+}
+
+.no-results {
+  text-align: center;
+  color: $text-muted;
+  padding: 2rem !important;
+}
+
+@media (max-width: 768px) {
+  .applications-container {
+    padding: 1rem 0;
+  }
+
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

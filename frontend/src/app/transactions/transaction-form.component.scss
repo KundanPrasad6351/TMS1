@@ -1,0 +1,187 @@
+@import '../../styles/variables';
+
+.txn-form-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 2rem;
+  align-items: start;
+  padding: 1.5rem 0;
+
+  @media (max-width: 992px) { 
+    grid-template-columns: 1fr; 
+    gap: 1.5rem;
+  }
+}
+
+.form-panel {
+  @include glass-card;
+  border-radius: $radius-lg;
+  padding: 2.5rem;
+  border: 1px solid $border;
+
+  form {
+    display: grid;
+    gap: 1.5rem;
+  }
+}
+
+.form-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: $radius-md;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2rem;
+  box-shadow: $shadow-sm;
+
+  mat-icon { font-size: 30px; width: 30px; height: 30px; color: #fff; }
+
+  &.deposit { background: $success; }
+  &.withdraw { background: $error; }
+  &.transfer { background: $primary; }
+}
+
+.w-100 { width: 100%; }
+
+.balance-info {
+  background: color-mix(in srgb, var(--aegis-accent) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--aegis-accent) 28%, transparent) !important;
+  padding: 1rem 1.25rem;
+  border-radius: $radius-md;
+  font-size: 0.95rem;
+  color: $text-secondary;
+  margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  strong { 
+    color: #ffffff; 
+    color: $text-primary; 
+    font-size: 1.15rem; 
+    font-weight: 700;
+  }
+}
+
+.submit-btn {
+  width: 100%;
+  height: 50px;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-top: 1rem;
+  border-radius: $radius-md !important;
+  background: $primary !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  transition: background-color $transition !important;
+
+  &:hover:not([disabled]) {
+    background: $primary-light !important;
+  }
+
+  &:disabled {
+    background: $surface-muted !important;
+    color: $text-muted !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+  }
+}
+
+.withdraw-btn { 
+  background: $error !important;
+  box-shadow: none !important;
+
+  &:hover:not([disabled]) {
+    background: color-mix(in srgb, var(--aegis-error) 86%, black) !important;
+  }
+}
+
+.info-panel {
+  @include glass-card;
+  border-radius: $radius-lg;
+  padding: 2rem;
+  border: 1px solid $border;
+
+  h4 { 
+    font-size: 1.1rem; 
+    font-weight: 700; 
+    color: $text-primary; 
+    margin-bottom: 1.25rem; 
+    border-bottom: 1px solid $border;
+    padding-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  ul { list-style: none; padding: 0; margin: 0; }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.75rem 0;
+    font-size: 0.9rem;
+    color: $text-secondary;
+    border-bottom: 1px solid $border;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    mat-icon { 
+      font-size: 18px; 
+      width: 18px; 
+      height: 18px; 
+      color: $accent-cyan; 
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .form-panel {
+    padding: 1.5rem;
+  }
+  .info-panel {
+    padding: 1.5rem;
+  }
+}
+
+.pin-dialog-container {
+  padding: 1.5rem;
+  color: $text-primary;
+
+  h2 {
+    margin: 0 0 0.35rem;
+    color: $text-primary;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 1.25rem;
+    color: $text-secondary;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .pin-input-wrap {
+    padding: 0.25rem 0;
+  }
+
+  input {
+    font-size: 1.3rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.45rem !important;
+  }
+
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+}
